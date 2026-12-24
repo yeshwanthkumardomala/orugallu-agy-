@@ -3,6 +3,37 @@
  * Synthesizes Deccan breeze, subtle tanpura drone near shrines, temple bells,
  * footsteps, sword/spear/bow combat foley, hit impacts, and UI stone clicks.
  */
+/**
+ * Full 7-track Kakatiya original soundtrack catalog.
+ * Clean URL-safe filenames in ./assets/audio/ work on both HTTP servers AND
+ * local file:// playback alongside ORUGALLU-The-Last-Empire.html!
+ */
+export const SOUNDTRACKS = [
+  { id: 'keerthi', title: 'Orugallu Keerthi', te: 'ఓరుగల్లు కీర్తి', role: 'Main Theme · Title', file: './assets/audio/orugallu-keerthi.mp3' },
+  { id: 'keerthi_alt', title: 'Orugallu Keerthi (Alt)', te: 'ఓరుగల్లు కీర్తి (2)', role: 'Victory · Finale', file: './assets/audio/orugallu-keerthi-alt.mp3' },
+  { id: 'veeragatha', title: 'Orugallu Veeragatha', te: 'ఓరుగల్లు వీరగాథ', role: 'Combat · Warrior Ballad', file: './assets/audio/orugallu-veeragatha.mp3' },
+  { id: 'conch', title: 'Conch of the Warrior King', te: 'శంఖ నాదం', role: 'Warangal Fort · Siege', file: './assets/audio/conch-of-the-warrior-king.mp3' },
+  { id: 'conch_alt', title: 'Conch of the Warrior King (Alt)', te: 'శంఖ నాదం (2)', role: 'Siege Climax · Alt', file: './assets/audio/conch-of-the-warrior-king-alt.mp3' },
+  { id: 'dawn', title: 'Temple Dawn', te: 'ఆలయ ఉదయం', role: 'Thousand Pillar · Ramappa', file: './assets/audio/temple-dawn.mp3' },
+  { id: 'dawn_alt', title: 'Temple Dawn (Alt)', te: 'ఆలయ ఉదయం (2)', role: 'Village · Pakhal Lake', file: './assets/audio/temple-dawn-alt.mp3' }
+];
+
+const CONTEXT_TRACK_MAP = {
+  menu: 'keerthi',
+  cinematic: 'keerthi',
+  temple: 'dawn',
+  explore: 'dawn_alt',
+  combat: 'veeragatha',
+  siege: 'conch',
+  fort: 'conch_alt',
+  victory: 'keerthi_alt'
+};
+
+/**
+ * AudioManager — Procedural Web Audio soundscape + full context-adaptive
+ * 7-track Kakatiya MP3 jukebox with smooth crossfading, manual selection,
+ * mute/volume sync, and optional Web Speech narration.
+ */
 export class AudioManager {
   constructor() {
     this.ctx = null;
@@ -10,33 +41,101 @@ export class AudioManager {
     this.muted = false;
     this.voiceEnabled = false;
     this.volume = 0.65;
+    this.musicMode = 'auto'; // 'auto' | 'off' | track.id
+    this.musicContext = 'menu';
+    this.currentTrackId = null;
+    this._musicEl = null;
+    this._targetMusicVol = 0.55;
     this._droneGain = null;
     this._windGain = null;
-    this._anthem = null;
     this._initialized = false;
-    this._setupAnthem();
   }
 
-  _setupAnthem() {
-    if (window.location.protocol === 'file:') return;
-    const a = new Audio('./assets/audio/orugallu-anthem.mp3');
-    a.loop = true;
-    a.preload = 'none';
-    a.volume = 0;
-    a.addEventListener('error', () => {
-      this._anthem = null;
-    });
-    this._anthem = a;
+  get currentTrack() {
+    return SOUNDTRACKS.find((t) => t.id === this.currentTrackId) || null;
+  }
+
+  _ensureMusicElement() {
+    if (!this._musicEl) {
+      this._musicEl = new Audio();
+      this._musicEl.loop = true;
+      this._musicEl.preload = 'auto';
+      this._musicEl.volume = 0;
+    }
+    return this._musicEl;
+  }
+
+  _applyTrackById(id, forcePlay = false) {
+    if (!id || id === 'off' || this.muted) {
+      if (this._musicEl) this._musicEl.pause();
+      this.currentTrackId = id === 'off' ? null : this.currentTrackId;
+      return null;
+    }
+    const track = SOUNDTRACKS.find((t) => t.id === id);
+    if (!track) return null;
+    const el = this._ensureMusicElement();
+    if (this.currentTrackId !== track.id) {
+      this.currentTrackId = track.id;
+      el.src = track.file;
+      el.currentTime = 0;
+      el.volume = Math.min(0.75, this.volume * (this.musicContext === 'menu' ? 0.72 : 0.42));
+      if (this._initialized || forcePlay) {
+        el.play().catch(() => {});
+      }
+    } else if (el.paused && (this._initialized || forcePlay)) {
+      el.play().catch(() => {});
+    }
+    this._updateMusicVolume();
+    return track;
+  }
+
+  _updateMusicVolume() {
+    if (!this._musicEl) return;
+    if (this.muted || this.musicMode === 'off') {
+      this._musicEl.volume = 0;
+      return;
+    }
+    const duck = this.musicContext === 'menu' || this.musicContext === 'cinematic' || this.musicContext === 'victory'
+      ? 0.72
+      : this.musicContext === 'siege' || this.musicContext === 'combat'
+        ? 0.56
+        : 0.42;
+    this._musicEl.volume = Math.max(0, Math.min(0.85, this.volume * duck));
+  }
+
+  setMusicContext(ctx) {
+    if (ctx === this.musicContext) return;
+    this.musicContext = ctx;
+    if (this.musicMode === 'auto') {
+      const targetId = CONTEXT_TRACK_MAP[ctx] || 'dawn';
+      this._applyTrackById(targetId, false);
+    } else {
+      this._updateMusicVolume();
+    }
+  }
+
+  setMusicMode(mode) {
+    this.musicMode = mode;
+    if (mode === 'off') {
+      if (this._musicEl) this._musicEl.pause();
+      return null;
+    }
+    if (mode === 'auto') {
+      const targetId = CONTEXT_TRACK_MAP[this.musicContext] || 'keerthi';
+      return this._applyTrackById(targetId, true);
+    }
+    return this._applyTrackById(mode, true);
+  }
+
+  playNextTrack() {
+    const idx = SOUNDTRACKS.findIndex((t) => t.id === this.currentTrackId);
+    const next = SOUNDTRACKS[(idx + 1) % SOUNDTRACKS.length];
+    this.musicMode = next.id;
+    return this._applyTrackById(next.id, true);
   }
 
   setAnthemMode(active) {
-    if (!this._anthem || this.muted) return;
-    if (active) {
-      this._anthem.volume = Math.min(0.65, this.volume * 0.8);
-      this._anthem.play().catch(() => {});
-    } else {
-      this._anthem.volume = Math.min(0.18, this.volume * 0.22);
-    }
+    this.setMusicContext(active ? 'menu' : 'explore');
   }
 
   speak(text, isTelugu = false) {
@@ -66,6 +165,9 @@ export class AudioManager {
       if (this.ctx && this.ctx.state === 'suspended') {
         this.ctx.resume().catch(() => {});
       }
+      if (this.musicMode !== 'off' && this._musicEl && this._musicEl.paused && !this.muted) {
+        this._musicEl.play().catch(() => {});
+      }
       return;
     }
     try {
@@ -77,6 +179,11 @@ export class AudioManager {
       this.master.connect(this.ctx.destination);
       this._setupAmbience();
       this._initialized = true;
+      if (this.musicMode === 'auto') {
+        this._applyTrackById(CONTEXT_TRACK_MAP[this.musicContext] || 'keerthi', true);
+      } else if (this.musicMode !== 'off') {
+        this._applyTrackById(this.musicMode, true);
+      }
     } catch {
       // Audio unavailable
     }
@@ -143,14 +250,17 @@ export class AudioManager {
     if (this.master && this.ctx) {
       this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.05);
     }
-    if (this._anthem) {
-      this._anthem.volume = this.muted ? 0 : Math.min(0.65, this.volume * 0.8);
-    }
+    this._updateMusicVolume();
   }
 
   toggleMute() {
     this.muted = !this.muted;
     this.setVolume(this.volume);
+    if (this.muted && this._musicEl) {
+      this._musicEl.pause();
+    } else if (!this.muted && this.musicMode !== 'off' && this._musicEl) {
+      this._musicEl.play().catch(() => {});
+    }
     return this.muted;
   }
 

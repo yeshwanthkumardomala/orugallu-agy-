@@ -103,8 +103,24 @@ export class Game {
         sensitivity: this.cameraCtrl ? this.cameraCtrl.sensitivity : 1.0,
         volume: this.audio.volume,
         muted: this.audio.muted,
-        voice: this.audio.voiceEnabled
+        voice: this.audio.voiceEnabled,
+        musicMode: this.audio.musicMode,
+        nowPlaying: this.audio.currentTrack
       }),
+      onSelectMusic: (modeId) => {
+        this.audio.unlock();
+        const tr = this.audio.setMusicMode(modeId);
+        if (modeId === 'off') {
+          this.ui.toast('MUSIC OFF', 'Ambient soundscape active', 1600);
+        } else if (tr) {
+          this.ui.toast('NOW PLAYING', `${tr.title} · ${tr.te}`, 2200);
+        }
+      },
+      onNextTrack: () => {
+        this.audio.unlock();
+        const tr = this.audio.playNextTrack();
+        if (tr) this.ui.toast('NEXT TRACK', `${tr.title} · ${tr.te}`, 2200);
+      },
       onSetTime: (id) => this.world.applyTimePreset(id),
       onSetSensitivity: (v) => { this.cameraCtrl.sensitivity = v; },
       onSetVolume: (v) => this.audio.setVolume(v),
@@ -206,6 +222,8 @@ export class Game {
     this.ui.setLoadingProgress(90, 'Configuring cinematic lighting & post-processing…');
     await this._nextFrame();
     this._setupPostProcessing();
+    // Pre-wire first user gesture on menu to start Orugallu Keerthi seamlessly
+    window.addEventListener('pointerdown', () => this.audio.unlock(), { once: true });
 
     window.addEventListener('resize', () => this._handleResize());
 
@@ -346,6 +364,11 @@ export class Game {
     this.input.onMute = () => {
       const muted = this.audio.toggleMute();
       this.ui.toast('AUDIO', muted ? 'Sound muted' : 'Sound restored', 1400);
+    };
+    this.input.onNextTrack = () => {
+      this.audio.unlock();
+      const tr = this.audio.playNextTrack();
+      if (tr) this.ui.toast('NEXT TRACK', `${tr.title} · ${tr.te}`, 2200);
     };
 
     this.input.onJump = () => {
@@ -708,11 +731,26 @@ export class Game {
         if (this.composer) this.composer.setPixelRatio(this.renderer.getPixelRatio());
       }
 
-      // Temple ambience proximity (subtle tanpura drone inside Hanamkonda & Ramappa!)
+      // Temple ambience & context-adaptive soundtrack selection!
       const dTemple = Math.hypot(this.player.position.x, this.player.position.z - 6);
       const dRamappa = Math.hypot(this.player.position.x + 92, this.player.position.z + 68);
-      const prox = Math.max(0, 1 - Math.min(dTemple, dRamappa) / 48);
+      const dBhadra = Math.hypot(this.player.position.x + 76, this.player.position.z - 26);
+      const dFort = Math.hypot(this.player.position.x - 92, this.player.position.z + 48);
+      const prox = Math.max(0, 1 - Math.min(dTemple, dRamappa, dBhadra) / 48);
       this.audio.setTempleProximity(prox);
+
+      const hasAggro = this.enemies.enemies.some((e) => !e.dead && e.state === 'chase' && e.position.distanceTo(this.player.position) < 26);
+      if (this.siege && this.siege.active) {
+        this.audio.setMusicContext('siege');
+      } else if (hasAggro) {
+        this.audio.setMusicContext('combat');
+      } else if (dFort < 40) {
+        this.audio.setMusicContext('fort');
+      } else if (dTemple < 52 || dRamappa < 40 || dBhadra < 34) {
+        this.audio.setMusicContext('temple');
+      } else {
+        this.audio.setMusicContext('explore');
+      }
 
       // Check nearest interactable
       let closest = null;
@@ -737,6 +775,7 @@ export class Game {
           this.input.unlockPointer();
           this.mobile.setVisible(false);
           this.audio.playTempleBell();
+          this.audio.setMusicContext('victory');
           this.ui.showVictory('You uncovered the architectural heritage of the Thousand Pillar Temple, cleared the eastern road, and reached the Kakatiya Kala Toranas of Orugallu.');
         } else {
           this.ui.toast(ev.kicker, ev.text, 4000);

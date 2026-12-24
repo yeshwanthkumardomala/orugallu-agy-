@@ -1,5 +1,6 @@
 import { REGIONS, TIME_PRESETS } from './World.js';
 import { PROFILES } from './PerformanceManager.js';
+import { SOUNDTRACKS } from './AudioManager.js';
 
 /**
  * UIManager — Drives all game menus, HUD gauges, minimap, interactive world
@@ -78,6 +79,8 @@ export class UIManager {
     document.getElementById('btn-skip-cutscene').addEventListener('click', () => this.cb.onSkipCutscene());
     const camBtn = document.getElementById('btn-cam');
     if (camBtn) camBtn.addEventListener('click', () => this.cb.onCycleCamera && this.cb.onCycleCamera());
+    const musBtn = document.getElementById('btn-music');
+    if (musBtn) musBtn.addEventListener('click', () => this.cb.onNextTrack && this.cb.onNextTrack());
     document.getElementById('btn-map').addEventListener('click', () => this.cb.onOpenMap());
     document.getElementById('btn-journal').addEventListener('click', () => this.cb.onOpenJournal());
     document.getElementById('btn-inventory').addEventListener('click', () => this.cb.onOpenInventory());
@@ -509,6 +512,48 @@ export class UIManager {
     });
     fRow.appendChild(fBtn);
     wrap.appendChild(fRow);
+
+    // Soundtrack / Music Selector (Auto Context + All 7 Original Tracks!)
+    const muHeader = document.createElement('div');
+    muHeader.className = 'settings-row';
+    muHeader.style.flexDirection = 'column';
+    muHeader.style.alignItems = 'stretch';
+    const currentLabel = settings.musicMode === 'auto'
+      ? `Auto (${settings.nowPlaying ? settings.nowPlaying.title : 'Context'})`
+      : settings.musicMode === 'off'
+        ? 'Off'
+        : (settings.nowPlaying ? settings.nowPlaying.title : settings.musicMode);
+    muHeader.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%;margin-bottom:8px;"><div><label>Soundtrack / Music</label><small>Now: ${currentLabel}</small></div></div>`;
+
+    const muList = document.createElement('div');
+    muList.style.display = 'grid';
+    muList.style.gridTemplateColumns = 'repeat(auto-fit, minmax(210px, 1fr))';
+    muList.style.gap = '6px';
+
+    const makeTrackBtn = (label, sub, modeId) => {
+      const b = document.createElement('button');
+      const isAct = settings.musicMode === modeId;
+      b.className = isAct ? 'btn-primary' : 'btn-secondary';
+      b.style.padding = '8px 10px';
+      b.style.textAlign = 'left';
+      b.style.textTransform = 'none';
+      b.style.fontFamily = 'Inter, sans-serif';
+      b.style.fontSize = '0.78rem';
+      b.innerHTML = `<div style="font-weight:700;">${isAct ? '♪ ' : ''}${label}</div><div style="font-size:0.68rem;opacity:0.8;">${sub}</div>`;
+      b.addEventListener('click', () => {
+        this.cb.onSelectMusic && this.cb.onSelectMusic(modeId);
+        this.openSettings();
+      });
+      return b;
+    };
+
+    muList.appendChild(makeTrackBtn('Auto (By Area & Battle)', 'Switches automatically', 'auto'));
+    muList.appendChild(makeTrackBtn('Music Off', 'Ambient nature & SFX only', 'off'));
+    SOUNDTRACKS.forEach((tr) => {
+      muList.appendChild(makeTrackBtn(tr.title, `${tr.te} · ${tr.role}`, tr.id));
+    });
+    muHeader.appendChild(muList);
+    wrap.appendChild(muHeader);
 
     // Optional Voice Narration Toggle (Web Speech API)
     const nRow = document.createElement('div');

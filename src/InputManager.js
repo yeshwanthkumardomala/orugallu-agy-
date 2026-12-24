@@ -33,6 +33,7 @@ export class InputManager {
     this.onJournal = null;
     this.onInventory = null;
     this.onMute = null;
+    this.onNextTrack = null;
     this.onCycleCamera = null;
     this.onToggleHorse = null;
     this.onAnyGesture = null;
@@ -53,6 +54,10 @@ export class InputManager {
       }
       if (code === 'KeyK' && !e.repeat && this.onMute) {
         this.onMute();
+        return;
+      }
+      if (code === 'KeyN' && !e.repeat && this.onNextTrack) {
+        this.onNextTrack();
         return;
       }
       if (!this.enabled) return;
