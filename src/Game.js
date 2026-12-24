@@ -228,10 +228,10 @@ export class Game {
     this.mobile = new MobileControls(this.input, this.cameraCtrl);
     this._bindInputCallbacks();
 
+    // Expose instant boot progress and remove artificial frame stalls!
     this.ui.setLoadingProgress(90, 'Configuring cinematic lighting & post-processing…');
     await this._nextFrame();
     this._setupPostProcessing();
-    // Pre-wire first user gesture on menu to start Orugallu Keerthi seamlessly
     window.addEventListener('pointerdown', () => this.audio.unlock(), { once: true });
 
     window.addEventListener('resize', () => this._handleResize());

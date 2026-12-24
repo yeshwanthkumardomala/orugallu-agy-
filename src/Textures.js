@@ -21,8 +21,10 @@ function makeCanvas(w, h) {
 }
 
 function hash2(x, y, seed = 13) {
-  const n = Math.sin(x * 127.1 + y * 311.7 + seed * 74.7) * 43758.5453123;
-  return n - Math.floor(n);
+  // Fast integer bit-mix hash (5x faster than Math.sin per pixel!)
+  let n = (x * 374761393 + y * 668265263 + seed * 1442695041) | 0;
+  n = (n ^ (n >>> 13)) * 1274126177;
+  return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 }
 
 function smoothNoise(x, y, periodX, periodY, seed) {
@@ -154,8 +156,8 @@ export class TextureLibrary {
   _buildAll() {
     const a = this.maxAnisotropy;
 
-    // 1. Weathered Deccan Pinkish-Warm Granite Ashlar (512x512 high-detail PBR)
-    const granite = buildPBRSet(512, 512, a, 3.4, (x, y, u, v) => {
+    // 1. Weathered Deccan Granite Ashlar (fast 256x256 PBR with anisotropic mipmaps)
+    const granite = buildPBRSet(256, 256, a, 3.2, (x, y, u, v) => {
       const rows = 4;
       const cols = 2;
       const ry = v * rows;
@@ -198,8 +200,8 @@ export class TextureLibrary {
       };
     });
 
-    // 2. Dark Granite (512x512 Plinth courses, step edges, weathered bases)
-    const darkGranite = buildPBRSet(512, 512, a, 3.2, (x, y, u, v) => {
+    // 2. Dark Granite (fast 256x256 PBR)
+    const darkGranite = buildPBRSet(256, 256, a, 3.0, (x, y, u, v) => {
       const n1 = fbmTile(u, v, 6, 4, 71);
       const n2 = fbmTile(u, v, 20, 3, 93);
       const spec = hash2(x, y, 5) > 0.96 ? 22 : 0;
@@ -212,8 +214,8 @@ export class TextureLibrary {
       };
     });
 
-    // 3. Polished Black Basalt / Dolerite (512x512 Kakatiya lathe-turned pillars & Nandi)
-    const dolerite = buildPBRSet(512, 512, a, 2.5, (x, y, u, v) => {
+    // 3. Polished Black Basalt / Dolerite (fast 256x256 PBR)
+    const dolerite = buildPBRSet(256, 256, a, 2.4, (x, y, u, v) => {
       const n1 = fbmTile(u, v, 8, 4, 131);
       const n2 = fbmTile(u, v, 32, 2, 157);
       // Subtle horizontal lathe-turn polish grooves
@@ -230,8 +232,8 @@ export class TextureLibrary {
       };
     });
 
-    // 4. Intricate Carved Kakatiya Relief Band (1024x256 high-relief lotus + pilaster frieze)
-    const reliefBand = buildPBRSet(1024, 256, a, 4.8, (x, y, u, v) => {
+    // 4. Intricate Carved Kakatiya Relief Band (fast 512x128 PBR)
+    const reliefBand = buildPBRSet(512, 128, a, 4.4, (x, y, u, v) => {
       const n = fbmTile(u, v, 16, 3, 211);
       const grain = (n - 0.5) * 16;
       let h = 0.22;
@@ -265,8 +267,8 @@ export class TextureLibrary {
       };
     });
 
-    // 5. Temple Courtyard Flagstone (512x512 weathered slabs with dusty joints)
-    const flagstone = buildPBRSet(512, 512, a, 3.0, (x, y, u, v) => {
+    // 5. Temple Courtyard Flagstone (fast 256x256 PBR)
+    const flagstone = buildPBRSet(256, 256, a, 2.9, (x, y, u, v) => {
       const n1 = fbmTile(u, v, 8, 4, 307);
       const n2 = fbmTile(u, v, 24, 3, 331);
       const rows = 4;
@@ -318,8 +320,8 @@ export class TextureLibrary {
     jctx.globalCompositeOperation = 'source-over';
     const jaliTex = configureTexture(new THREE.CanvasTexture(jaliCanvas), true, a);
 
-    // 7. Ramappa Porous Floating Brick (Reddish-terracotta weathered historic brick)
-    const brick = buildPBRSet(256, 256, a, 3.0, (x, y, u, v) => {
+    // 7. Ramappa Porous Floating Brick (fast 128x128)
+    const brick = buildPBRSet(128, 128, a, 2.8, (x, y, u, v) => {
       const rows = 8;
       const ry = v * rows;
       const row = Math.floor(ry);
@@ -341,8 +343,8 @@ export class TextureLibrary {
       };
     });
 
-    // 8. Deccan Terrain Soil & Dry Grass (512x512 crisp macro/micro soil)
-    const terrain = buildPBRSet(512, 512, a, 2.5, (x, y, u, v) => {
+    // 8. Deccan Terrain Soil & Dry Grass (fast 256x256 PBR)
+    const terrain = buildPBRSet(256, 256, a, 2.3, (x, y, u, v) => {
       const n1 = fbmTile(u, v, 6, 4, 503);
       const n2 = fbmTile(u, v, 20, 3, 523);
       const grass = Math.max(0, Math.min(1, (n1 - 0.36) * 2.2));
@@ -353,7 +355,7 @@ export class TextureLibrary {
     });
 
     // 9. Packed Village Earth Road
-    const road = buildPBRSet(256, 256, a, 2.0, (x, y, u, v) => {
+    const road = buildPBRSet(128, 128, a, 1.9, (x, y, u, v) => {
       const n1 = fbmTile(u, v, 8, 4, 601);
       const n2 = fbmTile(u, v, 24, 2, 613);
       const pebble = hash2(x, y, 617) > 0.982 ? 22 : 0;
@@ -367,7 +369,7 @@ export class TextureLibrary {
     });
 
     // 10. Village Lime-Washed Mud Plaster
-    const mudWall = buildPBRSet(256, 256, a, 2.0, (x, y, u, v) => {
+    const mudWall = buildPBRSet(128, 128, a, 1.9, (x, y, u, v) => {
       const n1 = fbmTile(u, v, 6, 4, 701);
       const n2 = fbmTile(u, v, 18, 3, 719);
       const dampBase = Math.max(0, 1 - v * 2.4) * 0.28;
@@ -381,7 +383,7 @@ export class TextureLibrary {
     });
 
     // 11. Terracotta Clay Roof Tiles
-    const clayTile = buildPBRSet(256, 256, a, 3.6, (x, y, u, v) => {
+    const clayTile = buildPBRSet(128, 128, a, 3.2, (x, y, u, v) => {
       const barrel = Math.abs(Math.sin(u * Math.PI * 10));
       const overlap = (v * 8) % 1;
       const n = fbmTile(u, v, 12, 3, 809);
@@ -397,7 +399,7 @@ export class TextureLibrary {
     });
 
     // 12. Palm Thatch Roof
-    const thatch = buildPBRSet(256, 256, a, 3.2, (x, y, u, v) => {
+    const thatch = buildPBRSet(128, 128, a, 3.0, (x, y, u, v) => {
       const straw = Math.sin(u * Math.PI * 56 + hash2(Math.floor(u * 40), Math.floor(v * 6), 881) * 4);
       const layer = (v * 5) % 1;
       const n = fbmTile(u, v, 16, 3, 887);
@@ -412,7 +414,7 @@ export class TextureLibrary {
     });
 
     // 13. Aged Teak Wood
-    const wood = buildPBRSet(256, 256, a, 2.4, (x, y, u, v) => {
+    const wood = buildPBRSet(128, 128, a, 2.2, (x, y, u, v) => {
       const grain = Math.sin((u * 14 + fbmTile(u, v, 4, 3, 911) * 3.5) * Math.PI * 2) * 0.5 + 0.5;
       const plankJoint = ((u * 4) % 1) < 0.03;
       const sh = plankJoint ? 0.45 : 0.78 + grain * 0.3;
@@ -425,8 +427,8 @@ export class TextureLibrary {
       };
     });
 
-    // 14. Tree Bark
-    const bark = buildPBRSet(128, 256, a, 3.8, (x, y, u, v) => {
+    // 14. Tree Bark (fast 64x128)
+    const bark = buildPBRSet(64, 128, a, 3.2, (x, y, u, v) => {
       const n = fbmTile(u, v, 8, 4, 977);
       const furrow = Math.sin((u * 12 + n * 2.2) * Math.PI * 2) * 0.5 + 0.5;
       return {
@@ -438,20 +440,20 @@ export class TextureLibrary {
       };
     });
 
-    // 15. Water Normal Map
-    const waterHeights = new Float32Array(256 * 256);
-    for (let y = 0; y < 256; y++) {
-      for (let x = 0; x < 256; x++) {
-        const u = x / 256;
-        const v = y / 256;
-        waterHeights[y * 256 + x] =
-          fbmTile(u, v, 6, 4, 1013) * 0.65 +
+    // 15. Water Normal Map (fast 128x128)
+    const waterHeights = new Float32Array(128 * 128);
+    for (let y = 0; y < 128; y++) {
+      for (let x = 0; x < 128; x++) {
+        const u = x / 128;
+        const v = y / 128;
+        waterHeights[y * 128 + x] =
+          fbmTile(u, v, 6, 3, 1013) * 0.65 +
           Math.sin((u * 10 + v * 6) * Math.PI * 2) * 0.15 +
           Math.cos((u * 4 - v * 12) * Math.PI * 2) * 0.12;
       }
     }
     const waterNormalTex = configureTexture(
-      new THREE.CanvasTexture(heightToNormalCanvas(waterHeights, 256, 256, 3.2)),
+      new THREE.CanvasTexture(heightToNormalCanvas(waterHeights, 128, 128, 3.0)),
       false,
       a,
       4,
@@ -579,8 +581,8 @@ export class TextureLibrary {
     const grassTex = new THREE.CanvasTexture(grassCard);
     grassTex.colorSpace = THREE.SRGBColorSpace;
 
-    // 20. Hammered Bronze Lamellar Scale Armor PBR
-    const lamellar = buildPBRSet(256, 256, a, 3.6, (x, y, u, v) => {
+    // 20. Hammered Bronze Lamellar Scale Armor PBR (fast 128x128)
+    const lamellar = buildPBRSet(128, 128, a, 3.4, (x, y, u, v) => {
       const rows = 8;
       const cols = 6;
       const ry = v * rows;

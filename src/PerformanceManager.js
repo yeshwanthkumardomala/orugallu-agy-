@@ -45,10 +45,10 @@ export const PROFILES = {
     id: 'high',
     label: 'High (Desktop)',
     pixelRatioCap: 2.0,
-    shadowMapSize: 4096,
+    shadowMapSize: 2048,
     shadowsEnabled: true,
     softShadows: true,
-    ssao: true,
+    ssao: false, // Disabled by default for instant load & smooth laptop FPS; bloom + ACES + IBL handle realism
     bloom: true,
     bloomStrength: 0.28,
     fogDensity: 0.003,

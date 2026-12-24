@@ -492,7 +492,7 @@ export class World {
 
     // Regenerate subtle IBL environment map directly from the sky dome!
     const envScene = new THREE.Scene();
-    const envSky = new THREE.Mesh(new THREE.SphereGeometry(20, 16, 12), this.skyMesh.material);
+    const envSky = new THREE.Mesh(new THREE.SphereGeometry(20, 8, 6), this.skyMesh.material);
     envScene.add(envSky);
     if (this._envTarget) this._envTarget.dispose();
     this._envTarget = this.pmrem.fromScene(envScene, 0.04);

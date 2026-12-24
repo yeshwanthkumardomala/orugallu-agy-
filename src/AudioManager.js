@@ -72,7 +72,7 @@ export class AudioManager {
     if (!this._musicEl) {
       this._musicEl = new Audio();
       this._musicEl.loop = true;
-      this._musicEl.preload = 'auto';
+      this._musicEl.preload = 'metadata';
       this._musicEl.volume = 0;
     }
     return this._musicEl;
