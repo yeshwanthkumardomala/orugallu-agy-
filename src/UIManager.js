@@ -33,6 +33,8 @@ export class UIManager {
       objDetail: document.getElementById('objective-detail'),
       compassLabel: document.getElementById('compass-label'),
       compassMarker: document.getElementById('compass-marker'),
+      compassStrip: document.getElementById('compass-strip'),
+      weaponDiamondLabel: document.getElementById('weapon-diamond-label'),
       timeBadge: document.getElementById('time-badge'),
       minimap: document.getElementById('minimap'),
       hitVig: document.getElementById('hit-vignette'),
@@ -206,6 +208,10 @@ export class UIManager {
     document.querySelectorAll('.weapon-slot').forEach((b) => {
       b.classList.toggle('active', b.getAttribute('data-weapon') === weapon);
     });
+    if (this.el.weaponDiamondLabel) {
+      const code = weapon === 'spear' ? 'SPR' : weapon === 'bow' ? 'BOW' : 'SWD';
+      this.el.weaponDiamondLabel.textContent = code;
+    }
   }
 
   setCameraLabel(label) {
@@ -248,10 +254,16 @@ export class UIManager {
       this.el.lockInd.hidden = true;
     }
 
-    // Dynamic compass heading & directional waypoint marker
+    // Smooth scrolling SVG tick-mark compass ribbon + heading + bearing marker
     const deg = (((-cameraYaw * 180) / Math.PI) % 360 + 360) % 360;
     const dirs = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
     this.el.compassLabel.textContent = dirs[Math.round(deg / 45) % 8];
+    if (this.el.compassStrip) {
+      // 720px = 360deg (2px/deg), North mark at x=360 centered inside compass bar
+      const barW = this.el.compassStrip.parentElement ? this.el.compassStrip.parentElement.clientWidth || 280 : 280;
+      const offsetX = barW / 2 - 360 - deg * 2;
+      this.el.compassStrip.style.backgroundPositionX = `${offsetX}px`;
+    }
     if (targetPos) {
       const targetYaw = Math.atan2(-(targetPos.x - player.position.x), -(targetPos.z - player.position.z));
       let rel = ((targetYaw - cameraYaw + Math.PI) % (Math.PI * 2)) - Math.PI;

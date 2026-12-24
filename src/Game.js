@@ -493,6 +493,7 @@ export class Game {
   cycleCameraMode() {
     const mode = this.cameraCtrl.cycleMode(this.player.position);
     this.ui.setCameraLabel(this.cameraCtrl.modeLabel);
+    document.body.classList.toggle('flying', mode === 'explore');
     const msgs = {
       follow: 'Third-Person Follow · Scroll to zoom',
       pov: 'First-Person POV · Step inside the temple!',
