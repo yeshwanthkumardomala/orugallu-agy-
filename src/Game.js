@@ -273,7 +273,8 @@ export class Game {
   }
 
   _nextFrame() {
-    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
+    // Yield cleanly via macro-task so backgrounded/throttled tabs never stall startup on rAF!
+    return new Promise((resolve) => setTimeout(resolve, 0));
   }
 
   _setupPostProcessing() {

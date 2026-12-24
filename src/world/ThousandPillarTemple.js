@@ -740,9 +740,8 @@ export function buildThousandPillarTemple(texLib, addCollider, addInteractable, 
         lamp.position.set(lx, 0, 2.0);
         sg.add(lamp);
       });
-      const vl = new THREE.PointLight('#ffbb66', 11, 14, 1.8);
-      vl.position.set(0, 2.35, 1.25);
-      sg.add(vl);
+      // Register shrine lamp into pooled dynamic lights (saves shader compile cost!)
+      registerLamp(new THREE.Vector3(cx - 1.5, PLINTH_H + 2.2, cz));
     } else {
       // Sculpted Kakatiya-style black dolerite standing Surya (Sun God) murti
       // Molded chariot pedestal with 7 stylized steed reliefs + radiant 12-ray sun halo
@@ -798,9 +797,8 @@ export function buildThousandPillarTemple(texLib, addCollider, addInteractable, 
         lamp.position.set(lx, 0, 2.0);
         sg.add(lamp);
       });
-      const sl = new THREE.PointLight('#ffcc6b', 12, 15, 1.8);
-      sl.position.set(0, 2.4, 1.25);
-      sg.add(sl);
+      // Register Surya shrine lamp into pooled dynamic lights
+      registerLamp(new THREE.Vector3(cx + 1.5, PLINTH_H + 2.2, cz));
     }
 
     // World-space exact 4-box wall colliders (solid walls & corners, 3.1m doorway stays open!)

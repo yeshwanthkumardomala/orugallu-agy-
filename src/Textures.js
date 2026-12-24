@@ -715,15 +715,13 @@ export class TextureLibrary {
         roughness: 0.84,
         metalness: 0.06
       }),
-      dolerite: new THREE.MeshPhysicalMaterial({
+      dolerite: new THREE.MeshStandardMaterial({
         map: dolerite.map,
         normalMap: dolerite.normalMap,
         normalScale: new THREE.Vector2(0.85, 0.85),
         roughnessMap: dolerite.roughnessMap,
-        roughness: 0.34,
-        metalness: 0.14,
-        clearcoat: 0.35,
-        clearcoatRoughness: 0.38
+        roughness: 0.30,
+        metalness: 0.22
       }),
       doleriteMatte: new THREE.MeshStandardMaterial({
         map: dolerite.map,
@@ -905,12 +903,10 @@ export class TextureLibrary {
         emissiveIntensity: 2.2,
         roughness: 0.9
       }),
-      water: new THREE.MeshPhysicalMaterial({
+      water: new THREE.MeshStandardMaterial({
         color: new THREE.Color('#1d4b52'),
         roughness: 0.14,
-        metalness: 0.28,
-        clearcoat: 0.85,
-        clearcoatRoughness: 0.12,
+        metalness: 0.38,
         transparent: true,
         opacity: 0.84,
         normalMap: waterNormalTex,

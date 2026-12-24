@@ -437,10 +437,10 @@ export class World {
     );
     this.scene.add(this.foliageGroup);
 
-    // Pooled dynamic warm point lights for the nearest torches/deepams
-    const maxLamps = 6;
+    // Pooled dynamic warm point lights (2 nearest lamps keeps WebGL2 HLSL shader compile fast!)
+    const maxLamps = 2;
     for (let i = 0; i < maxLamps; i++) {
-      const l = new THREE.PointLight('#ffaa48', 10, 18, 1.8);
+      const l = new THREE.PointLight('#ffaa48', 12, 20, 1.7);
       this.scene.add(l);
       this.lampLights.push(l);
     }
@@ -666,7 +666,7 @@ export class World {
       this.dustPoints.rotation.y = time * 0.012;
     }
 
-    // Move pooled flickering warm lights to the 6 lamps nearest the player
+    // Move pooled flickering warm lights to the 2 lamps nearest the player
     if (this.lampPositions.length > 0) {
       const sorted = this.lampPositions
         .map((lp) => ({ lp, d: lp.distanceToSquared(focusPos) }))

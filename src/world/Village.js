@@ -158,9 +158,7 @@ export function buildVillage(texLib, addCollider, addInteractable, registerAnima
   const coals = new THREE.Mesh(new THREE.BoxGeometry(1.3, 0.22, 0.95), M.ember);
   coals.position.set(-1.6, 1.32, -1.2);
   forge.add(coals);
-  const forgeLight = new THREE.PointLight('#ff6e24', 10, 12, 2);
-  forgeLight.position.set(-1.6, 1.9, -1.0);
-  forge.add(forgeLight);
+  registerLamp(new THREE.Vector3(forgeX - 1.6, 1.9, forgeZ - 1.0));
   // Anvil
   const anvilBase = new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.42, 0.65, 8), M.wood);
   anvilBase.position.set(1.2, 0.62, 0.4);
