@@ -1,0 +1,18 @@
+{
+  "name": "orugallu-the-last-empire",
+  "version": "1.0.0",
+  "description": "Orugallu: The Last Empire — Historical Kakatiya-era Third-Person Action-Adventure (WebGL2 / Three.js)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "vite build",
+    "build:html": "node build-single-html.mjs",
+    "preview": "vite preview --host 0.0.0.0 --port 4173"
+  },
+  "dependencies": {
+    "three": "^0.172.0"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

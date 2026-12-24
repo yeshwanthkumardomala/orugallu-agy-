@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+  <meta name="theme-color" content="#15100d">
+  <meta name="description" content="Orugallu: The Last Empire — A photorealistic-style Kakatiya historical third-person action-adventure built with WebGL2 and Three.js.">
+  <title>ORUGALLU — The Last Empire</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Inter:wght@400;500;600;700&family=Noto+Serif+Telugu:wght@400;600;700&display=swap">
+  <link rel="stylesheet" href="./styles/game.css">
+</head>
+<body data-state="loading">
+  <canvas id="game-canvas" aria-label="Orugallu 3D Game World"></canvas>
+
+  <!-- Loading Screen -->
+  <section id="loading-screen" class="screen-overlay" role="status" aria-live="polite">
+    <div class="loading-emblem">
+      <div class="emblem-ring"></div>
+      <span class="telugu-title" lang="te">ఓరుగల్లు</span>
+    </div>
+    <h1 class="loading-title">ORUGALLU</h1>
+    <p class="loading-subtitle">THE LAST EMPIRE</p>
+    <p id="loading-status" class="loading-status">Carving the granite foundations of Hanamkonda…</p>
+    <div class="loading-bar-track" aria-hidden="true">
+      <div id="loading-bar-fill" class="loading-bar-fill"></div>
+    </div>
+    <p id="loading-error" class="loading-error" hidden></p>
+  </section>
+
+  <!-- Cinematic Title Menu -->
+  <section id="main-menu" class="screen-overlay menu-overlay" hidden>
+    <div class="menu-vignette"></div>
+    <div class="menu-content">
+      <p class="menu-era">KAKATIYA KINGDOM · TELANGANA · c. 1163–1289 CE</p>
+      <p class="menu-telugu" lang="te">ఓరుగల్లు · తుది సామ్రాజ్యం</p>
+      <h1 class="menu-title">ORUGALLU</h1>
+      <p class="menu-subtitle">THE LAST EMPIRE</p>
+      <nav class="menu-actions" aria-label="Main Menu">
+        <button id="btn-new-game" class="btn-primary">New Game</button>
+        <button id="btn-free-explore" class="btn-secondary">Explore / POV Mode</button>
+        <button id="btn-continue" class="btn-secondary" hidden>Continue</button>
+        <button id="btn-menu-settings" class="btn-secondary">Settings</button>
+        <button id="btn-menu-about" class="btn-ghost">Historical Notes</button>
+      </nav>
+      <div class="menu-footer-note">
+        <span>Desktop: WASD Move · Drag/Mouse Look · V Camera (Follow/POV/Fly) · Wheel Zoom · Z/X Turn · LMB/RMB · C Dodge · E Interact</span>
+        <span class="mobile-only-inline">Touch: Left stick move · Drag right to look · Action buttons</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cutscene Bars & Cinematic Title Cards -->
+  <div id="cinematic-bars" hidden>
+    <div class="letterbox letterbox-top"></div>
+    <div class="letterbox letterbox-bottom"></div>
+    <div id="cinematic-card">
+      <span id="cinematic-kicker"></span>
+      <h2 id="cinematic-heading"></h2>
+      <p id="cinematic-sub" lang="te"></p>
+    </div>
+    <button id="btn-skip-cutscene" class="btn-ghost skip-btn">Skip Cinematic</button>
+  </div>
+
+  <!-- Active Gameplay HUD -->
+  <div id="hud" hidden>
+    <!-- Top Left: Current Objective -->
+    <div id="objective-box" class="hud-panel">
+      <div class="hud-label" id="hud-region">HANAMKONDA VILLAGE</div>
+      <div class="objective-title" id="objective-title">Follow the road to the Thousand Pillar Temple</div>
+      <div class="objective-detail" id="objective-detail">Explore the village or head north to Hanamkonda</div>
+    </div>
+
+    <!-- Top Center: Compass & Time / Region Alert -->
+    <div id="compass-wrap">
+      <div id="compass-bar">
+        <span class="compass-dir" id="compass-label">N</span>
+        <span id="compass-marker" class="compass-marker" hidden>◆</span>
+      </div>
+      <div id="time-badge">GOLDEN HOUR</div>
+    </div>
+
+    <!-- Top Right: Minimap & Quick Buttons -->
+    <div id="hud-top-right">
+      <canvas id="minimap" width="240" height="240" aria-label="Area minimap"></canvas>
+      <div class="quick-bar">
+        <button id="btn-cam" class="hud-icon-btn" title="Switch Camera: Follow / POV / Free Fly (V)" aria-label="Switch Camera Mode">Cam: Follow</button>
+        <button id="btn-map" class="hud-icon-btn" title="Map (M)" aria-label="Open Map">Map</button>
+        <button id="btn-journal" class="hud-icon-btn" title="Quest Log (J)" aria-label="Open Quest Log">Quests</button>
+        <button id="btn-inventory" class="hud-icon-btn" title="Inventory (I)" aria-label="Open Inventory">Gear</button>
+        <button id="btn-pause" class="hud-icon-btn" title="Pause (Esc)" aria-label="Pause Game">Menu</button>
+      </div>
+    </div>
+
+    <!-- Center: Reticle / Target Lock / Damage Flash -->
+    <div id="hit-vignette"></div>
+    <div id="reticle" hidden>
+      <span class="ret-h"></span>
+      <span class="ret-v"></span>
+    </div>
+    <div id="lock-indicator" hidden>
+      <div class="lock-diamond"></div>
+      <div id="lock-enemy-name"></div>
+      <div class="lock-hp-track"><div id="lock-enemy-hp"></div></div>
+    </div>
+
+    <!-- Notification Toast -->
+    <div id="toast" role="status" aria-live="polite" hidden>
+      <div id="toast-kicker"></div>
+      <div id="toast-text"></div>
+    </div>
+
+    <!-- Interaction Prompt -->
+    <div id="interact-prompt" hidden>
+      <kbd id="interact-key">E</kbd>
+      <span id="interact-label">Inspect</span>
+    </div>
+
+    <!-- Subtitle / Dialogue Bar -->
+    <div id="dialogue-box" hidden>
+      <div class="dialogue-speaker-row">
+        <span id="dialogue-speaker"></span>
+        <span id="dialogue-role"></span>
+      </div>
+      <p id="dialogue-text-en"></p>
+      <p id="dialogue-text-te" lang="te"></p>
+      <div class="dialogue-actions">
+        <button id="btn-dialogue-next" class="btn-secondary">Continue</button>
+      </div>
+    </div>
+
+    <!-- Bottom Left: Health, Stamina, Level/Status -->
+    <div id="player-status" class="hud-panel">
+      <div class="status-row">
+        <span class="status-tag">VITALITY</span>
+        <span class="status-num" id="hp-text">100 / 100</span>
+      </div>
+      <div class="bar-track bar-hp"><div id="hp-fill" class="bar-fill"></div></div>
+      <div class="status-row">
+        <span class="status-tag">STAMINA</span>
+        <span class="status-num" id="stamina-text">100 / 100</span>
+      </div>
+      <div class="bar-track bar-stamina"><div id="stamina-fill" class="bar-fill"></div></div>
+      <div class="status-meta">
+        <span id="xp-badge">HERITAGE 0/4</span>
+        <span id="fps-badge" hidden>60 FPS</span>
+      </div>
+    </div>
+
+    <!-- Bottom Right: Weapon Slots & Quick Controls -->
+    <div id="weapon-hud" class="hud-panel">
+      <div class="weapon-slots">
+        <button class="weapon-slot active" data-weapon="sword" aria-label="Khanda Sword">
+          <span class="slot-key">1</span>
+          <span class="slot-name">Sword</span>
+        </button>
+        <button class="weapon-slot" data-weapon="spear" aria-label="War Spear">
+          <span class="slot-key">2</span>
+          <span class="slot-name">Spear</span>
+        </button>
+        <button class="weapon-slot" data-weapon="bow" aria-label="Composite Bow">
+          <span class="slot-key">3</span>
+          <span class="slot-name">Bow</span>
+        </button>
+      </div>
+      <div class="weapon-hint">LMB Attack · RMB Block/Aim · H Horse · V Camera · C Dodge · E Interact · K Mute</div>
+    </div>
+
+    <!-- Mobile Touch Controls -->
+    <div id="mobile-controls" hidden>
+      <div id="touch-move-zone" aria-label="Movement joystick area">
+        <div id="joystick-base">
+          <div id="joystick-knob"></div>
+        </div>
+      </div>
+      <div id="touch-look-zone" aria-label="Camera look drag area"></div>
+      <div id="touch-buttons">
+        <button id="tc-attack" class="tc-btn tc-attack" aria-label="Attack">ATK</button>
+        <button id="tc-heavy" class="tc-btn tc-small" aria-label="Heavy Attack">HVY</button>
+        <button id="tc-block" class="tc-btn tc-small" aria-label="Block or Aim">BLK</button>
+        <button id="tc-dodge" class="tc-btn tc-small" aria-label="Jump or Dodge">JMP</button>
+        <button id="tc-interact" class="tc-btn tc-interact" aria-label="Interact" hidden>USE</button>
+        <button id="tc-sprint" class="tc-btn" aria-label="Toggle Sprint">RUN</button>
+        <button id="tc-swap" class="tc-btn" aria-label="Switch Weapon">WPN</button>
+        <button id="tc-lock" class="tc-btn" aria-label="Lock Target">LCK</button>
+        <button id="tc-cam" class="tc-btn" aria-label="Switch Camera">CAM</button>
+        <button id="tc-horse" class="tc-btn" aria-label="Mount Horse">HRS</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal / Overlay Panels (Pause, Settings, Map, Journal, Inventory, Historical Notes) -->
+  <div id="modal-backdrop" hidden>
+    <div id="modal-dialog" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <div class="modal-header">
+        <div>
+          <p class="modal-kicker" id="modal-kicker"></p>
+          <h2 id="modal-title"></h2>
+        </div>
+        <button id="btn-modal-close" class="btn-ghost modal-close" aria-label="Close">✕</button>
+      </div>
+      <div id="modal-body" class="modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Death Screen -->
+  <section id="death-screen" class="screen-overlay death-overlay" hidden>
+    <p class="death-telugu" lang="te">వీరమరణం</p>
+    <h2>FALLEN IN BATTLE</h2>
+    <p class="death-sub">The drums of Orugallu fall silent… rise again, warrior.</p>
+    <div class="menu-actions">
+      <button id="btn-respawn" class="btn-primary">Rise at Shrine</button>
+      <button id="btn-death-menu" class="btn-secondary">Main Menu</button>
+    </div>
+  </section>
+
+  <!-- Chapter Complete Screen -->
+  <section id="victory-screen" class="screen-overlay victory-overlay" hidden>
+    <p class="victory-telugu" lang="te">ఓరుగల్లు రక్షణ సంపూర్ణం</p>
+    <h2>CHAPTER COMPLETE</h2>
+    <p id="victory-summary" class="death-sub"></p>
+    <div class="menu-actions">
+      <button id="btn-continue-explore" class="btn-primary">Continue Exploring</button>
+      <button id="btn-victory-menu" class="btn-secondary">Main Menu</button>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
