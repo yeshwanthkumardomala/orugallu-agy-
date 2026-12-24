@@ -54,6 +54,7 @@ export class AudioManager {
     this.voiceEnabled = false;
     this.volume = 0.65;
     this.musicMode = 'auto'; // 'auto' | 'off' | track.id
+    this.musicPaused = false;
     this.musicContext = 'menu';
     this.currentTrackId = null;
     this._musicEl = null;
@@ -78,10 +79,11 @@ export class AudioManager {
   }
 
   _applyTrackById(id, forcePlay = false) {
-    if (!id || id === 'off' || this.muted) {
+    if (!id || id === 'off' || this.muted || this.musicPaused) {
       if (this._musicEl) this._musicEl.pause();
-      this.currentTrackId = id === 'off' ? null : this.currentTrackId;
-      return null;
+      if (id === 'off') this.currentTrackId = null;
+      else if (id && !this.currentTrackId) this.currentTrackId = id;
+      return SOUNDTRACKS.find((t) => t.id === id) || null;
     }
     const track = SOUNDTRACKS.find((t) => t.id === id);
     if (!track) return null;
@@ -128,6 +130,7 @@ export class AudioManager {
 
   setMusicMode(mode) {
     this.musicMode = mode;
+    this.musicPaused = false;
     if (mode === 'off') {
       if (this._musicEl) this._musicEl.pause();
       return null;
@@ -143,7 +146,25 @@ export class AudioManager {
     const idx = SOUNDTRACKS.findIndex((t) => t.id === this.currentTrackId);
     const next = SOUNDTRACKS[(idx + 1) % SOUNDTRACKS.length];
     this.musicMode = next.id;
+    this.musicPaused = false;
     return this._applyTrackById(next.id, true);
+  }
+
+  toggleMusicPause() {
+    if (this.musicMode === 'off') return { paused: true, track: null };
+    this.musicPaused = !this.musicPaused;
+    const el = this._ensureMusicElement();
+    if (this.musicPaused) {
+      el.pause();
+    } else if (!this.muted) {
+      if (!this.currentTrackId) {
+        this._applyTrackById(CONTEXT_TRACK_MAP[this.musicContext] || 'keerthi', true);
+      } else {
+        this._updateMusicVolume();
+        el.play().catch(() => {});
+      }
+    }
+    return { paused: this.musicPaused, track: this.currentTrack };
   }
 
   setAnthemMode(active) {

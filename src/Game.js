@@ -105,20 +105,29 @@ export class Game {
         muted: this.audio.muted,
         voice: this.audio.voiceEnabled,
         musicMode: this.audio.musicMode,
+        musicPaused: this.audio.musicPaused,
         nowPlaying: this.audio.currentTrack
       }),
       onSelectMusic: (modeId) => {
         this.audio.unlock();
         const tr = this.audio.setMusicMode(modeId);
+        this.ui.setMusicPaused(this.audio.musicPaused);
         if (modeId === 'off') {
           this.ui.toast('MUSIC OFF', 'Ambient soundscape active', 1600);
         } else if (tr) {
           this.ui.toast('NOW PLAYING', `${tr.title} · ${tr.te}`, 2200);
         }
       },
+      onToggleMusicPause: () => {
+        this.audio.unlock();
+        const res = this.audio.toggleMusicPause();
+        this.ui.setMusicPaused(res.paused);
+        this.ui.toast(res.paused ? 'MUSIC PAUSED' : 'MUSIC PLAYING', res.track ? `${res.track.title}` : 'Press P to resume', 1500);
+      },
       onNextTrack: () => {
         this.audio.unlock();
         const tr = this.audio.playNextTrack();
+        this.ui.setMusicPaused(false);
         if (tr) this.ui.toast('NEXT TRACK', `${tr.title} · ${tr.te}`, 2200);
       },
       onSetTime: (id) => this.world.applyTimePreset(id),
@@ -368,7 +377,18 @@ export class Game {
     this.input.onNextTrack = () => {
       this.audio.unlock();
       const tr = this.audio.playNextTrack();
+      this.ui.setMusicPaused(false);
       if (tr) this.ui.toast('NEXT TRACK', `${tr.title} · ${tr.te}`, 2200);
+    };
+    this.input.onToggleMusicPause = () => {
+      this.audio.unlock();
+      const res = this.audio.toggleMusicPause();
+      this.ui.setMusicPaused(res.paused);
+      this.ui.toast(res.paused ? 'MUSIC PAUSED' : 'MUSIC PLAYING', res.track ? res.track.title : '', 1400);
+    };
+    this.input.onHelp = () => {
+      if (this.ui.modalOpen) this.ui.closeModal();
+      else this.ui.openShortcuts();
     };
 
     this.input.onJump = () => {
@@ -739,6 +759,7 @@ export class Game {
       const prox = Math.max(0, 1 - Math.min(dTemple, dRamappa, dBhadra) / 48);
       this.audio.setTempleProximity(prox);
 
+      const tod = this.world.timePresetId; // morning | afternoon | golden | evening
       const hasBossAggro = this.enemies.enemies.some((e) => !e.dead && e.type === 'captain' && e.state === 'chase' && e.position.distanceTo(this.player.position) < 28);
       const hasAggro = this.enemies.enemies.some((e) => !e.dead && e.state === 'chase' && e.position.distanceTo(this.player.position) < 26);
       if (this.siege && this.siege.active) {
@@ -747,20 +768,20 @@ export class Game {
         this.audio.setMusicContext('boss');
       } else if (hasAggro) {
         this.audio.setMusicContext('combat');
-      } else if (this.cameraCtrl.mode === 'explore') {
-        this.audio.setMusicContext('fly');
-      } else if (this.horse && this.horse.mounted) {
-        this.audio.setMusicContext('riding');
       } else if (dFort < 42) {
         this.audio.setMusicContext('fort');
       } else if (dBhadra < 34) {
         this.audio.setMusicContext('bhadrakali');
+      } else if (tod === 'evening') {
+        this.audio.setMusicContext('evening');
+      } else if (this.cameraCtrl.mode === 'explore') {
+        this.audio.setMusicContext('fly');
+      } else if (this.horse && this.horse.mounted) {
+        this.audio.setMusicContext('riding');
       } else if (dRamappa < 42) {
         this.audio.setMusicContext('ramappa');
       } else if (dTemple < 52) {
-        this.audio.setMusicContext(this.world.timePresetId === 'evening' ? 'evening' : 'temple');
-      } else if (this.world.timePresetId === 'evening') {
-        this.audio.setMusicContext('evening');
+        this.audio.setMusicContext(tod === 'golden' ? 'ramappa' : 'temple');
       } else {
         this.audio.setMusicContext('village');
       }

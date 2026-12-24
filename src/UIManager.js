@@ -79,8 +79,12 @@ export class UIManager {
     document.getElementById('btn-skip-cutscene').addEventListener('click', () => this.cb.onSkipCutscene());
     const camBtn = document.getElementById('btn-cam');
     if (camBtn) camBtn.addEventListener('click', () => this.cb.onCycleCamera && this.cb.onCycleCamera());
+    const mpBtn = document.getElementById('btn-music-pause');
+    if (mpBtn) mpBtn.addEventListener('click', () => this.cb.onToggleMusicPause && this.cb.onToggleMusicPause());
     const musBtn = document.getElementById('btn-music');
     if (musBtn) musBtn.addEventListener('click', () => this.cb.onNextTrack && this.cb.onNextTrack());
+    const helpBtn = document.getElementById('btn-help');
+    if (helpBtn) helpBtn.addEventListener('click', () => this.openShortcuts());
     document.getElementById('btn-map').addEventListener('click', () => this.cb.onOpenMap());
     document.getElementById('btn-journal').addEventListener('click', () => this.cb.onOpenJournal());
     document.getElementById('btn-inventory').addEventListener('click', () => this.cb.onOpenInventory());
@@ -207,6 +211,14 @@ export class UIManager {
   setCameraLabel(label) {
     const camBtn = document.getElementById('btn-cam');
     if (camBtn) camBtn.textContent = label;
+  }
+
+  setMusicPaused(paused) {
+    const mpBtn = document.getElementById('btn-music-pause');
+    if (mpBtn) {
+      mpBtn.textContent = paused ? '▶' : '⏸';
+      mpBtn.title = paused ? 'Play Music (P)' : 'Pause Music (P)';
+    }
   }
 
   updateHUD(state) {
@@ -381,7 +393,8 @@ export class UIManager {
     wrap.style.gap = '10px';
     const items = [
       { label: 'Resume Game', cls: 'btn-primary', fn: () => this.closeModal() },
-      { label: 'Settings', cls: 'btn-secondary', fn: () => this.openSettings() },
+      { label: 'Settings & Soundtrack', cls: 'btn-secondary', fn: () => this.openSettings() },
+      { label: 'Controls & Shortcuts (?)', cls: 'btn-secondary', fn: () => this.openShortcuts() },
       { label: 'Historical Notes', cls: 'btn-secondary', fn: () => this.openHistoricalNotes() },
       { label: 'Save & Return to Menu', cls: 'btn-ghost', fn: () => { this.cb.onSave(); this.closeModal(); this.cb.onReturnMenu(); } }
     ];
@@ -523,7 +536,18 @@ export class UIManager {
       : settings.musicMode === 'off'
         ? 'Off'
         : (settings.nowPlaying ? settings.nowPlaying.title : settings.musicMode);
-    muHeader.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:baseline;width:100%;margin-bottom:8px;"><div><label>Soundtrack / Music</label><small>Now: ${currentLabel}</small></div></div>`;
+    const topBar = document.createElement('div');
+    topBar.style.cssText = 'display:flex;justify-content:space-between;align-items:center;width:100%;margin-bottom:8px;gap:8px;flex-wrap:wrap;';
+    topBar.innerHTML = `<div><label>Soundtrack / Music</label><small>Now: ${currentLabel}${settings.musicPaused ? ' · PAUSED' : ''}</small></div>`;
+    const ppBtn = document.createElement('button');
+    ppBtn.textContent = settings.musicPaused ? '▶ Play Music' : '⏸ Pause Music';
+    ppBtn.style.cssText = 'min-height:32px;padding:4px 12px;font-size:0.72rem;';
+    ppBtn.addEventListener('click', () => {
+      this.cb.onToggleMusicPause && this.cb.onToggleMusicPause();
+      this.openSettings();
+    });
+    topBar.appendChild(ppBtn);
+    muHeader.appendChild(topBar);
 
     const muList = document.createElement('div');
     muList.style.display = 'grid';
@@ -696,6 +720,45 @@ export class UIManager {
       wrap.appendChild(card);
     });
     this._openModal('ARMORY', 'Warrior Equipment', wrap);
+  }
+
+  openShortcuts() {
+    const rows = [
+      ['WASD / Arrows', 'Move warrior (or fly in Fly mode)'],
+      ['Mouse / Drag', 'Rotate camera (no pointer lock required)'],
+      ['Z / X  or  [ / ]', 'Turn camera left/right (trackpad friendly)'],
+      ['Scroll Wheel', 'Zoom smoothly between POV and Follow'],
+      ['V', 'Cycle Camera Mode: Follow / POV / Free Fly'],
+      ['H', 'Summon / Mount / Dismount Warhorse (Shift = Gallop)'],
+      ['Shift', 'Sprint (or boost speed in Fly mode)'],
+      ['Left Click', 'Light attack / Fire bow arrow'],
+      ['Shift + Left Click', 'Heavy attack'],
+      ['Right Click (Hold)', 'Block / 280 ms Perfect Parry / Aim Bow'],
+      ['C', 'Dodge roll (down in Fly mode)'],
+      ['Space', 'Jump (up in Fly mode)'],
+      ['1 / 2 / 3  or  Q', 'Switch weapon (Sword / Spear / Bow)'],
+      ['Tab', 'Toggle Enemy Target Lock-On'],
+      ['E', 'Interact (NPCs, shrines, bell, Perini drum, war drum, repair)'],
+      ['P', 'Pause / Play Music independently'],
+      ['N', 'Next soundtrack track (12-song jukebox)'],
+      ['K', 'Mute / Unmute all audio'],
+      ['M / J / I', 'World Map & Fast Travel / Quest Log / Gear'],
+      ['?  or  F1', 'Open this Controls & Shortcuts guide'],
+      ['Esc', 'Pause menu / Close modal or dialogue']
+    ];
+    const grid = document.createElement('div');
+    grid.style.cssText = 'display:grid;gap:6px;';
+    rows.forEach(([k, d]) => {
+      const r = document.createElement('div');
+      r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 10px;background:rgba(14,10,8,0.62);border:1px solid rgba(196,151,86,0.16);border-radius:2px;font-size:0.84rem;';
+      r.innerHTML = `<kbd style="background:#d8a657;color:#160e07;font-family:Cinzel,serif;font-weight:700;padding:3px 8px;border-radius:2px;font-size:0.74rem;white-space:nowrap;">${k}</kbd><span style="color:#dfd1bb;text-align:right;">${d}</span>`;
+      grid.appendChild(r);
+    });
+    const mob = document.createElement('div');
+    mob.className = 'note-block';
+    mob.innerHTML = '<strong>Mobile Touch Buttons:</strong> Left joystick move · Right area drag to look · <code>ATK</code> <code>HVY</code> <code>BLK</code> <code>JMP</code> <code>USE</code> <code>RUN</code> <code>WPN</code> <code>LCK</code> <code>CAM</code> (Follow/POV/Fly) <code>HRS</code> (Horse).';
+    grid.appendChild(mob);
+    this._openModal('QUICK REFERENCE', 'Controls & Shortcuts', grid);
   }
 
   openHistoricalNotes() {

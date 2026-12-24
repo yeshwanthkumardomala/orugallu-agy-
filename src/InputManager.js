@@ -34,6 +34,8 @@ export class InputManager {
     this.onInventory = null;
     this.onMute = null;
     this.onNextTrack = null;
+    this.onToggleMusicPause = null;
+    this.onHelp = null;
     this.onCycleCamera = null;
     this.onToggleHorse = null;
     this.onAnyGesture = null;
@@ -58,6 +60,15 @@ export class InputManager {
       }
       if (code === 'KeyN' && !e.repeat && this.onNextTrack) {
         this.onNextTrack();
+        return;
+      }
+      if (code === 'KeyP' && !e.repeat && this.onToggleMusicPause) {
+        this.onToggleMusicPause();
+        return;
+      }
+      if ((e.key === '?' || (code === 'Slash' && e.shiftKey) || code === 'F1') && !e.repeat && this.onHelp) {
+        e.preventDefault();
+        this.onHelp();
         return;
       }
       if (!this.enabled) return;
