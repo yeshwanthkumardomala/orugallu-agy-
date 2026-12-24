@@ -12,7 +12,31 @@ export class AudioManager {
     this.volume = 0.65;
     this._droneGain = null;
     this._windGain = null;
+    this._anthem = null;
     this._initialized = false;
+    this._setupAnthem();
+  }
+
+  _setupAnthem() {
+    if (window.location.protocol === 'file:') return;
+    const a = new Audio('./assets/audio/orugallu-anthem.mp3');
+    a.loop = true;
+    a.preload = 'none';
+    a.volume = 0;
+    a.addEventListener('error', () => {
+      this._anthem = null;
+    });
+    this._anthem = a;
+  }
+
+  setAnthemMode(active) {
+    if (!this._anthem || this.muted) return;
+    if (active) {
+      this._anthem.volume = Math.min(0.65, this.volume * 0.8);
+      this._anthem.play().catch(() => {});
+    } else {
+      this._anthem.volume = Math.min(0.18, this.volume * 0.22);
+    }
   }
 
   speak(text, isTelugu = false) {
@@ -118,6 +142,9 @@ export class AudioManager {
     this.volume = Math.max(0, Math.min(1, val));
     if (this.master && this.ctx) {
       this.master.gain.setTargetAtTime(this.muted ? 0 : this.volume, this.ctx.currentTime, 0.05);
+    }
+    if (this._anthem) {
+      this._anthem.volume = this.muted ? 0 : Math.min(0.65, this.volume * 0.8);
     }
   }
 

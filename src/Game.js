@@ -490,6 +490,7 @@ export class Game {
 
   startNewGame() {
     this.audio.unlock();
+    this.audio.setAnthemMode(true);
     this.audio.playDrum();
     this.missions = new MissionManager();
     this.combat.clear();
@@ -527,6 +528,7 @@ export class Game {
     this.cameraCtrl.stopCinematic();
     this.state = 'play';
     this.input.enabled = true;
+    this.audio.setAnthemMode(false);
     this.ui.showHUD();
     this.mobile.setVisible(true);
     this.ui.toast('OBJECTIVE', 'Follow the road north to the Thousand Pillar Temple', 4200);
@@ -576,6 +578,7 @@ export class Game {
     this.input.unlockPointer();
     this.mobile.setVisible(false);
     this.state = 'menu';
+    this.audio.setAnthemMode(true);
     this.ui.showMainMenu(this._hasSave());
   }
 
