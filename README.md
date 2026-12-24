@@ -18,6 +18,12 @@ A historical third-person action-adventure game inspired by the **Kakatiya kingd
 
 ---
 
+## Live Online Play (GitHub Pages)
+
+Once GitHub Pages is set to **Source: GitHub Actions** in repo **Settings → Pages**, every push to `main` automatically deploys the full game **including all 12 MP3 soundtracks** via [`.github/workflows/pages.yml`](.github/workflows/pages.yml):
+
+- **Live URL:** `https://yeshwanthkumardomala.github.io/orugallu-agy-/`
+
 ## One-Click Standalone Play (No Server Required)
 
 Double-click **[`ORUGALLU-The-Last-Empire.html`](ORUGALLU-The-Last-Empire.html)** (**892.8 KB**) directly in Chrome, Edge, Firefox, or Safari.

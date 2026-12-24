@@ -659,8 +659,8 @@ export class UIManager {
       ctx.beginPath();
       ctx.arc(mx, my, 8, 0, Math.PI * 2);
       ctx.fill();
-      ctx.fillStyle = '#f3e8d5';
-      ctx.font = '600 13px Cinzel, serif';
+      ctx.fillStyle = '#efe4cd';
+      ctx.font = '400 15px Ramaraja, Tiro Telugu, Georgia, serif';
       ctx.textAlign = 'center';
       ctx.fillText(reg.name, mx, my - 14);
     });
@@ -763,7 +763,7 @@ export class UIManager {
     rows.forEach(([k, d]) => {
       const r = document.createElement('div');
       r.style.cssText = 'display:flex;justify-content:space-between;align-items:center;gap:12px;padding:6px 10px;background:rgba(14,10,8,0.62);border:1px solid rgba(196,151,86,0.16);border-radius:2px;font-size:0.84rem;';
-      r.innerHTML = `<kbd style="background:#d8a657;color:#160e07;font-family:Cinzel,serif;font-weight:700;padding:3px 8px;border-radius:2px;font-size:0.74rem;white-space:nowrap;">${k}</kbd><span style="color:#dfd1bb;text-align:right;">${d}</span>`;
+      r.innerHTML = `<kbd>${k}</kbd><span style="color:#efe4cd;text-align:right;">${d}</span>`;
       grid.appendChild(r);
     });
     const mob = document.createElement('div');

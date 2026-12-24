@@ -55,7 +55,7 @@ export class PeriniGame {
 
     const title = document.createElement('div');
     title.style.cssText = 'text-align:center;margin-bottom:10px;';
-    title.innerHTML = `<div style="font-size:0.72rem;letter-spacing:0.26em;color:#d8a657;">KAKATIYA TEMPLE RHYTHM</div><h2 style="font-family:Cinzel,serif;color:#f9efdc;margin:4px 0;">PERINI MRIDANGAM</h2><div id="perini-stats" style="font-size:0.86rem;color:#c9b89c;">Score: 0 · Combo: 0</div>`;
+    title.innerHTML = `<div style="font-size:0.72rem;letter-spacing:0.26em;color:#c9974a;">KAKATIYA TEMPLE RHYTHM</div><h2 style="font-family:Ramaraja,Tiro Telugu,serif;color:#f1cd88;margin:4px 0;font-size:2rem;">PERINI MRIDANGAM</h2><div id="perini-stats" style="font-size:0.9rem;color:#b9ab90;">Score: 0 · Combo: 0</div>`;
     wrap.appendChild(title);
 
     const canvas = document.createElement('canvas');
