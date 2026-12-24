@@ -21,27 +21,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
-        with:
-          node-version: "20"
-          cache: "npm"
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build Vite static site
-        run: npm run build
-
-      - name: Copy 12 MP3 soundtracks into dist/assets/audio
+      - name: Assemble fast-loading Pages bundle (real GLB/WebP/HDR + 12 MP3 tracks + jukebox)
         run: |
-          mkdir -p dist/assets/audio
-          cp -r assets/audio/* dist/assets/audio/
+          rm -rf pages_dist
+          mkdir -p pages_dist/assets
+          cp game-v3.html pages_dist/index.html
+          cp -r assets/m pages_dist/assets/
+          cp -r assets/t pages_dist/assets/
+          cp -r assets/audio pages_dist/assets/
+          cp assets/jukebox.js pages_dist/assets/
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: dist
+          path: pages_dist
 
   deploy:
     environment:
