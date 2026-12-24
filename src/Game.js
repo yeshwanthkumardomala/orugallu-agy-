@@ -739,17 +739,30 @@ export class Game {
       const prox = Math.max(0, 1 - Math.min(dTemple, dRamappa, dBhadra) / 48);
       this.audio.setTempleProximity(prox);
 
+      const hasBossAggro = this.enemies.enemies.some((e) => !e.dead && e.type === 'captain' && e.state === 'chase' && e.position.distanceTo(this.player.position) < 28);
       const hasAggro = this.enemies.enemies.some((e) => !e.dead && e.state === 'chase' && e.position.distanceTo(this.player.position) < 26);
       if (this.siege && this.siege.active) {
         this.audio.setMusicContext('siege');
+      } else if (hasBossAggro) {
+        this.audio.setMusicContext('boss');
       } else if (hasAggro) {
         this.audio.setMusicContext('combat');
-      } else if (dFort < 40) {
+      } else if (this.cameraCtrl.mode === 'explore') {
+        this.audio.setMusicContext('fly');
+      } else if (this.horse && this.horse.mounted) {
+        this.audio.setMusicContext('riding');
+      } else if (dFort < 42) {
         this.audio.setMusicContext('fort');
-      } else if (dTemple < 52 || dRamappa < 40 || dBhadra < 34) {
-        this.audio.setMusicContext('temple');
+      } else if (dBhadra < 34) {
+        this.audio.setMusicContext('bhadrakali');
+      } else if (dRamappa < 42) {
+        this.audio.setMusicContext('ramappa');
+      } else if (dTemple < 52) {
+        this.audio.setMusicContext(this.world.timePresetId === 'evening' ? 'evening' : 'temple');
+      } else if (this.world.timePresetId === 'evening') {
+        this.audio.setMusicContext('evening');
       } else {
-        this.audio.setMusicContext('explore');
+        this.audio.setMusicContext('village');
       }
 
       // Check nearest interactable

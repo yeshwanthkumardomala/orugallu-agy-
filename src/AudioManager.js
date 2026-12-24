@@ -11,21 +11,33 @@
 export const SOUNDTRACKS = [
   { id: 'keerthi', title: 'Orugallu Keerthi', te: 'ఓరుగల్లు కీర్తి', role: 'Main Theme · Title', file: './assets/audio/orugallu-keerthi.mp3' },
   { id: 'keerthi_alt', title: 'Orugallu Keerthi (Alt)', te: 'ఓరుగల్లు కీర్తి (2)', role: 'Victory · Finale', file: './assets/audio/orugallu-keerthi-alt.mp3' },
-  { id: 'veeragatha', title: 'Orugallu Veeragatha', te: 'ఓరుగల్లు వీరగాథ', role: 'Combat · Warrior Ballad', file: './assets/audio/orugallu-veeragatha.mp3' },
-  { id: 'conch', title: 'Conch of the Warrior King', te: 'శంఖ నాదం', role: 'Warangal Fort · Siege', file: './assets/audio/conch-of-the-warrior-king.mp3' },
-  { id: 'conch_alt', title: 'Conch of the Warrior King (Alt)', te: 'శంఖ నాదం (2)', role: 'Siege Climax · Alt', file: './assets/audio/conch-of-the-warrior-king-alt.mp3' },
-  { id: 'dawn', title: 'Temple Dawn', te: 'ఆలయ ఉదయం', role: 'Thousand Pillar · Ramappa', file: './assets/audio/temple-dawn.mp3' },
-  { id: 'dawn_alt', title: 'Temple Dawn (Alt)', te: 'ఆలయ ఉదయం (2)', role: 'Village · Pakhal Lake', file: './assets/audio/temple-dawn-alt.mp3' }
+  { id: 'dawn', title: 'Temple Dawn', te: 'ఆలయ ఉదయం', role: 'Thousand Pillar Temple', file: './assets/audio/temple-dawn.mp3' },
+  { id: 'dawn_alt', title: 'Temple Dawn (Alt)', te: 'ఆలయ ఉదయం (2)', role: 'Ramappa Temple', file: './assets/audio/temple-dawn-alt.mp3' },
+  { id: 'jogulamba', title: "Jogulamba's Realm", te: 'జోగులాంబ క్షేత్రం', role: 'Bhadrakali Shrine', file: './assets/audio/jogulambas-realm.mp3' },
+  { id: 'jogulamba_alt', title: "Jogulamba's Realm (Alt)", te: 'జోగులాంబ క్షేత్రం (2)', role: 'Evening · Sacred Mystery', file: './assets/audio/jogulambas-realm-alt.mp3' },
+  { id: 'procession', title: 'Kakatiya Procession', te: 'కాకతీయ ఊరేగింపు', role: 'Village · Pakhal Lake', file: './assets/audio/kakatiya-procession.mp3' },
+  { id: 'procession_alt', title: 'Kakatiya Procession (Alt)', te: 'కాకతీయ ఊరేగింపు (2)', role: 'Horseback · Free Fly', file: './assets/audio/kakatiya-procession-alt.mp3' },
+  { id: 'veeragatha', title: 'Orugallu Veeragatha', te: 'ఓరుగల్లు వీరగాథ', role: 'Combat · Raiders', file: './assets/audio/orugallu-veeragatha.mp3' },
+  { id: 'warmarch', title: 'Deccan War March', te: 'దక్కన్ యుద్ధ ఘోష', role: 'Warangal Fort · Approach', file: './assets/audio/deccan-war-march.mp3' },
+  { id: 'conch', title: 'Conch of the Warrior King', te: 'శంఖ నాదం', role: '3-Wave Siege Defense', file: './assets/audio/conch-of-the-warrior-king.mp3' },
+  { id: 'conch_alt', title: 'Conch of the Warrior King (Alt)', te: 'శంఖ నాదం (2)', role: 'Fort Captain · Boss', file: './assets/audio/conch-of-the-warrior-king-alt.mp3' }
 ];
 
 const CONTEXT_TRACK_MAP = {
   menu: 'keerthi',
   cinematic: 'keerthi',
   temple: 'dawn',
-  explore: 'dawn_alt',
+  ramappa: 'dawn_alt',
+  bhadrakali: 'jogulamba',
+  evening: 'jogulamba_alt',
+  village: 'procession',
+  explore: 'procession',
+  riding: 'procession_alt',
+  fly: 'procession_alt',
   combat: 'veeragatha',
+  fort: 'warmarch',
   siege: 'conch',
-  fort: 'conch_alt',
+  boss: 'conch_alt',
   victory: 'keerthi_alt'
 };
 
