@@ -1,27 +1,28 @@
 # ORUGALLU: The Last Empire
 
-A historical third-person action-adventure game inspired by the Kakatiya kingdom of Telangana (c. 1163–1289 CE), built with **WebGL2**, **Three.js**, **ES Modules**, and **Vite**.
+A historical third-person action-adventure game inspired by the **Kakatiya kingdom of Telangana (c. 1163–1289 CE)**, built with **WebGL2**, **Three.js**, **ES Modules**, and **Vite** — also shipped as a **one-click standalone single-file HTML** (`ORUGALLU-The-Last-Empire.html`).
 
-Reimagined and rebuilt from the single-file `Orugallu 1289.html` reference into a modular, photorealistic-style browser action-adventure featuring:
+---
 
-- **Thousand Pillar Temple (Hanamkonda, c. 1163 CE)** — Trikuta (triple-shrine) architecture on a raised carved *adhishthana* platform, 4 distinct lathe-turned Kakatiya dolerite pillar designs, open *Ranga Mandapam* with clear sightlines, corbeled lotus ceiling, sculpted doorway jambs, perforated *jali* screens, respectful Shiva Lingam sanctum plus Vishnu & Surya shrines, detached monolithic black-dolerite Nandi pavilion with carved bells and garlands, stepped stone courtyard tank, oil lamps, and dramatic volumetric sunbeams across Morning, Afternoon, Golden Hour, and Evening.
-- **Warangal Fort Gateways (Toranas)** — Iconic Kakatiya stone gateways with *hansa* swan-tail projections, lotus bud pendants, stepped capitals, *kalasha* finials, bastion walls, and courtyard approach.
-- **Ramappa Temple** — Star-stepped plinth, black dolerite Nandi, distinctive porous floating-brick stepped *shikhara*, and sculpted *madanika* bracket figures.
-- **Medieval Telangana Village** — Stone-and-mud houses with tiled and thatched roofs, wooden doors, market stalls, blacksmith forge with glowing embers, pottery workshop, stone stepwell, paddy fields, irrigation tank, NPC villagers, and livestock.
-- **Full Third-Person Action-Adventure Gameplay**:
-  - Articulated Kakatiya warrior with layered armor, sword, spear, bow, and shield.
-  - Smooth over-the-shoulder camera with pointer lock, touch orbit, collision avoidance, and target lock-on.
-  - Stamina-driven combat: light/heavy attacks, combos, blocking, dodge rolls, bow aiming/projectiles, weapon switching, hit-stop, and screen shake.
-  - 3 distinct enemy AI types (Raider Swordsman, Heavy Shieldman, Rebel Archer) with patrol, chase, attack, block, retreat, and hit-react states.
-  - Telugu + English dialogue & subtitles with interactive NPCs and guided story chapter.
-  - Responsive laptop keyboard/mouse + mobile touch controls (virtual joystick, drag-to-look, safe-area HUD).
-  - Graphics profiles (**LOW / MEDIUM / HIGH**) with auto-detection, WebGL2 ACES filmic tone mapping, PMREM IBL, shadows, SSAO (High), selective Bloom, and cinematic Deccan color grading.
+## Screenshots
 
-## One-Click Standalone HTML
+### Early Polished Build — Thousand Pillar Temple (Hanamkonda, Golden Hour)
+![Thousand Pillar Temple Golden Hour Menu](screenshots/02-polished-thousand-pillar-temple.png)
 
-Double-click **[`ORUGALLU-The-Last-Empire.html`](ORUGALLU-The-Last-Empire.html)** to launch the entire game directly in your browser (no server, no `npm`, no separate files required).
+### Visual Evolution — First Draft vs After Lighting & Terrain Pass
+| First Draft (Initial WebGL2 Render) | After Sky, Ridge, Dolerite & Relief Pass |
+|---|---|
+| ![First Draft Render](screenshots/01-first-draft-menu.png) | ![Polished Render](screenshots/02-polished-thousand-pillar-temple.png) |
 
-To regenerate the standalone single-file HTML after editing `src/`:
+> *Screenshots above were captured from real WebGL2 headless Chrome renders during Phase 1–2 development. Subsequent passes (512×512 PBR textures, sculpted anatomical warrior, Trikuta deity reconstructions, hanging bronze bell, marigold garlands, soaring eagles, fluttering banners, Follow/POV/Fly cameras, warhorse, Bhadrakali, Pakhal Lake, Perini drum mini-game, and Warangal siege defense) are included in the current codebase and standalone HTML.*
+
+---
+
+## One-Click Standalone Play (No Server Required)
+
+Double-click **[`ORUGALLU-The-Last-Empire.html`](ORUGALLU-The-Last-Empire.html)** (**892.8 KB**) directly in Chrome, Edge, Firefox, or Safari.
+
+To regenerate the single-file HTML after editing `src/`:
 
 ```bash
 npm run build:html
@@ -32,38 +33,48 @@ npm run build:html
 Requires **Node.js 18+**.
 
 ```bash
-cd "C:\Users\sarik\Downloads\orugallu agy cli"
 npm install
 npm run dev
 ```
 
-Open the printed URL (default: `http://localhost:5173`) in Chrome, Edge, Firefox, or Safari.
-
-## Production Static Build
+Open `http://localhost:5173`. For a static Vite production bundle:
 
 ```bash
 npm run build
 npm run preview
 ```
 
-The standalone static HTML5 build is written to `dist/` and can be hosted on any static web host.
+---
+
+## Phase-Wise Development Summary
+
+| Phase | Highlights |
+|---|---|
+| **Phase 1 — Foundation & Rendering Engine** | WebGL2 renderer, `ACESFilmicToneMapping`, sky-driven `PMREMGenerator` IBL, `EffectComposer` (`RenderPass`, `SSAOPass` on High, selective `UnrealBloomPass`, custom Deccan filmic split-tone + micro-grain `ShaderPass`, `OutputPass`), procedural PBR texture factory, Web Audio soundscape, and LOW/MEDIUM/HIGH profiles. |
+| **Phase 2 — Kakatiya Historical World** | **Thousand Pillar Temple** (*adhishthana* platform, rotated stellate plinth accent rim, 4 distinct lathe-turned pillar designs, unobstructed *Ranga Mandapam* sightline, corbeled lotus dome, curved *kapota* eaves with *kudu* arches, hollow stepped *Pushkarini* tank, AO grime skirts, rubble & *Tulsi Vrindavan*, monolithic black dolerite Nandi pavilion, hanging bell, marigold garlands, *trishula*, incense wisps); **Trikuta Shrines** (Shiva Lingam with *tripundra* & *naga* canopy + respectful artistic reconstructions of Vishnu & Surya); **Warangal Fort Kala Toranas**; **Ramappa Temple**; **Medieval Telangana Village** (houses, market, forge, pottery, stepwell, paddy fields, Zebu cattle); **Bhadrakali Temple & Lake**; **Pakhal Lake Bund & Sluices**; custom GLSL sky dome, fluttering banners, soaring eagles & instanced foliage. |
+| **Phase 3 — Warrior, Cameras, Combat & Activities** | Sculpted Lathe-tapered Kakatiya warrior (lamellar armor, *pagadi* helm, *khanda* sword, *bhalla* spear, composite bow, 4-boss *dhal* shield, contact AO shadow); **3 live camera modes (`V`)**: Follow, First-Person POV, and Free Fly Explore (+ `Explore / POV Mode` on menu, wheel zoom, `Z`/`X` trackpad look); 3-hit combos, slash arc ribbons, 280 ms Perfect Parry, target lock-on, 3+ enemy archetypes + **Fort Captain**, floating world-space HP bars; **Mountable Deccan Warhorse (`H`)**; **Perini Mridangam Rhythm Mini-Game**; **3-Wave Siege Defense**; English + Telugu dialogue & optional Web Speech voice narration; desktop + mobile touch controls. |
+| **Phase 4 — Cold QA Teardown, Optimization & Packaging** | Independent critic audit fixed Settings `getSettings` crash, sealed East/West temple perimeter walls, buried tank water, shrine colliders, backwards balustrades, Fort Torana alignment, `setTimeout` ghost hits, save/continue persistence, `transmission` render-pass removal, texture/composer VRAM leaks, camera occlusion sweep, bow crosshair convergence, overlapping mobile buttons, and `InstancedMesh` foliage batching. Shipped standalone `ORUGALLU-The-Last-Empire.html` + `ROADMAP.md`. |
+
+See **[`ROADMAP.md`](ROADMAP.md)** for full details and **Phases 5–7** (external photogrammetry/GLB/HDRI/Mixamo integration, full historical realignment, audio & release polish).
+
+---
 
 ## Controls
 
 ### Desktop
-- **WASD / Arrow Keys**: Move
-- **Mouse**: Rotate camera (click canvas during play to lock pointer)
-- **Left Click**: Light attack (fire arrow when aiming bow)
-- **Shift + Left Click**: Heavy attack
-- **Right Click (Hold)**: Block / Aim bow
-- **Space**: Dodge / Jump
-- **Shift**: Sprint
-- **E**: Interact with NPCs & historical monuments
-- **1 / 2 / 3 / Q**: Switch weapon (Sword / Spear / Bow)
-- **Tab**: Toggle target lock-on
-- **M / J / I / Esc**: Map / Quest Log / Gear / Pause
+- **WASD / Arrow Keys**: Move (or fly in Fly mode)
+- **Mouse / Drag**: Look around (**`Z` / `X`** or **`[` / `]`** for trackpad-only turning)
+- **Mouse Wheel**: Zoom seamlessly (`POV` ↔ `Follow`)
+- **`V`**: Cycle Camera (**Follow / POV / Free Fly**)
+- **`H`**: Summon / Mount / Dismount **Deccan Warhorse** (`Shift` to gallop)
+- **Left Click**: Light attack (fire arrow when aiming bow) · **Shift + Left Click**: Heavy attack
+- **Right Click (Hold)**: Block / Perfect Parry (280 ms window) / Aim bow
+- **`C`**: Dodge roll · **`Space`**: Jump (or ascend in Fly mode)
+- **`E`**: Interact (NPCs, shrines, temple bell, Perini drum, siege war drum, gate repair)
+- **`1 / 2 / 3 / Q`**: Switch weapon (Sword / Spear / Bow)
+- **`Tab`**: Target lock-on · **`K`**: Mute audio
+- **`M / J / I / Esc`**: Map & Fast Travel / Quest Log / Gear / Pause
 
 ### Mobile
-- **Left Joystick**: Move
-- **Right Touch Area**: Drag to rotate camera
-- **Action Buttons**: Attack, Heavy, Block, Jump/Dodge, Interact, Sprint, Weapon Switch
+- **Left Joystick**: Move · **Right Area**: Drag to rotate camera
+- **Action Buttons**: `ATK`, `HVY`, `BLK`, `JMP`, `USE`, `RUN`, `WPN`, `LCK`, **`CAM`**, **`HRS`**
